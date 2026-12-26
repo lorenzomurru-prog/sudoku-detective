@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
 <title>Sudoku Detective</title>
-<meta name="claude:search" content="Gioco di logica in italiano: un sudoku 6x6 in cui i numeri sono sei sospettati, le righe sono ore e le colonne stanze di una villa. Si leggono sei testimonianze, una sola falsa, si completa la griglia e si accusa il ladro. Campagna di 50 livelli dal facile al molto difficile, che introduce le regole poco alla volta, caso guidato, serie di giorni, codice per spostare i progressi, caso del giorno e casi casuali, con ipotesi da provare e indizi spiegati. Si apre con una copertina illustrata. Aspetto da libro giallo, con ritratti illustrati. Simile a sudoku, Cluedo, puzzle logico, mystery game.">
+<meta name="claude:search" content="Gioco di logica in italiano: un sudoku 6x6 in cui i numeri sono sei sospettati, le righe sono ore e le colonne stanze di una villa. Si leggono sei testimonianze, una sola falsa, si completa la griglia e si accusa il ladro. Campagna di 50 livelli dal facile al molto difficile, che introduce le regole poco alla volta e racconta un mistero in cinque capitoli illustrati, caso guidato, serie di giorni, codice per spostare i progressi, caso del giorno e casi casuali, con ipotesi da provare e indizi spiegati. Si apre con una copertina illustrata. Aspetto da libro giallo, con ritratti illustrati. Simile a sudoku, Cluedo, puzzle logico, mystery game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="50 casi, sei sospettati, un solo bugiardo. Un sudoku giallo da giocare gratis, anche sul telefono.">
 <meta property="og:type" content="website"><meta property="og:locale" content="it_IT"><meta property="og:url" content="https://lorenzomurru-prog.github.io/sudoku-detective/">
@@ -91,6 +91,12 @@ header p{font-size:16px;margin-top:4px}header p span{display:none}#gem{width:72p
 #mon{display:flex;align-items:center;gap:8px}#mon strong{flex:1;text-align:center;text-transform:capitalize}#mon button{width:44px;padding:0}
 #cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:8px 0 16px;text-align:center;font-size:14px}#cal span{padding:7px 0;border-radius:6px;font-variant-numeric:tabular-nums}#cal .d{border:1px solid light-dark(#1c141033,#fff3)}#cal .w{background:var(--red);color:light-dark(#fff,#2c1730);font-weight:700}#cal .l{background:var(--soft)}#cal .t{outline:3px solid var(--line)}
 #code{width:100%;min-height:76px;font:16px/1.3 ui-monospace,Menlo,monospace;color:var(--ink);background:var(--floor);border:2px solid var(--line);border-radius:8px;padding:8px;margin-top:8px;overflow-wrap:anywhere}
+#story{width:100%;height:100%;max-width:none;max-height:none;border:0;border-radius:0;padding:0;margin:0;background:var(--c);color:#fff}#story[open]{display:flex;flex-direction:column}
+#story>svg{flex:1 1 0;min-height:150px;width:100%;display:block}#story>div{background:#ffd21a;color:#1c1410;padding:18px 16px 24px}#story>div>*{max-width:640px;margin-inline:auto}
+#story header{display:block;text-align:center;padding:clamp(16px,5vh,56px) 16px 8px}#story h2{font-size:clamp(30px,9vw,52px);line-height:1.05;text-wrap:balance}#sc{font-size:17px;font-weight:700;margin-bottom:6px}#snext{margin-left:auto}#sx{font-size:clamp(18px,2.6vh,22px);line-height:1.4;min-height:5.6em}#story .tools{justify-content:space-between;align-items:center}#story button{background:#1c1410;color:#ffd21a;border-color:#1c1410;min-height:48px;font-size:17px}#story #sskip{background:none;color:#1c1410}
+#pp{animation:rise .45s both}@keyframes rise{from{transform:translateY(24px);opacity:0}}
+#book{width:min(600px,calc(100vw - 24px))}#chs{list-style:none;padding:0;margin:14px 0;display:grid;gap:10px}#chs li{border-left:0;background:var(--soft);border-radius:10px;padding:12px 14px}#chs h3{font-size:18px}#chs p{margin-top:6px}#chs .shut{opacity:.6}#chs .tools button{min-height:44px}
+#lv h3{grid-column:1/-1;font-size:16px;margin-top:8px}
 #bar{height:12px;border:2px solid var(--line);border-radius:8px;overflow:hidden;margin-top:10px}#bar i{display:block;height:100%;background:var(--red)}
 #cover{position:fixed;inset:0;z-index:10;overflow:hidden auto;display:flex;flex-direction:column;background:#ffd21a;color:#1c1410;text-align:center}#cover[hidden]{display:none}
 #cover h1{font-size:clamp(50px,min(15vw,12vh),124px);line-height:.92;padding:max(3vh,18px) 16px 0}#cover>p{font-size:clamp(17px,2.4vh,22px);font-weight:600;padding:10px 16px 0}
@@ -107,14 +113,13 @@ dialog{background:var(--card);color:var(--ink);border:3px solid var(--line);bord
 .shake{animation:shake .4s}@keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-5px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
-<section id="cover" aria-labelledby="ct"><h1 id="ct">Sudoku Detective</h1><p>50 casi. Sei sospettati. Un solo bugiardo.</p>
-<svg viewBox="0 0 640 420" preserveAspectRatio="xMidYMax meet" role="img" aria-label="I sei sospettati davanti alla villa, di notte">
-<defs><clipPath id="disc"><circle cx="320" cy="222" r="214"/></clipPath><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f1220"/><stop offset="1" stop-color="#e5383b"/></linearGradient></defs>
-<g clip-path="url(#disc)"><path d="M100 0h440v440H100z" fill="url(#sky)"/><circle cx="430" cy="82" r="36" fill="#fff3d6"/><path d="M100 118q60-26 118-6t120-8v18q-70 18-122 8t-116 8z" fill="#fff" opacity=".12"/>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs><defs><clipPath id="disc"><circle cx="320" cy="222" r="214"/></clipPath><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f1220"/><stop offset="1" stop-color="#e5383b"/></linearGradient><g id="villaart" clip-path="url(#disc)"><path d="M100 0h440v440H100z" fill="url(#sky)"/><circle cx="430" cy="82" r="36" fill="#fff3d6"/><path d="M100 118q60-26 118-6t120-8v18q-70 18-122 8t-116 8z" fill="#fff" opacity=".12"/>
 <path d="M60 330q90-60 180-44t170-6 190 40v120H60z" fill="#6d0d1a"/>
 <path d="M172 176h296v170H172zM156 180l40-52h248l40 52zM284 128l36-46 36 46zM216 96h20v40h-20zM404 100h20v36h-20z" fill="#1c1410"/><g fill="#ffd21a"><path d="M190 192h22v30h-22z"/><path d="M228 192h22v30h-22z"/><path d="M390 192h22v30h-22z"/><path d="M428 192h22v30h-22z"/><path d="M190 242h22v30h-22z"/><path d="M428 242h22v30h-22z"/></g>
-<path d="M286 160h68v96h-68z" fill="#fff3d6"/><path d="M320 256v-30q-22 0-22 30zM320 226q22 0 22 30h-22zM320 190a16 17 0 1 0 .1 0zM296 194h48l-10-6-3-14h-22l-3 14z" fill="#8f1220"/><path d="M320 160v96M286 206h68" stroke="#1c1410" stroke-width="3"/></g>
+<path d="M286 160h68v96h-68z" fill="#fff3d6"/><path d="M320 256v-30q-22 0-22 30zM320 226q22 0 22 30h-22zM320 190a16 17 0 1 0 .1 0zM296 194h48l-10-6-3-14h-22l-3 14z" fill="#8f1220"/><path d="M320 160v96M286 206h68" stroke="#1c1410" stroke-width="3"/></g></defs></svg>
+<section id="cover" aria-labelledby="ct"><h1 id="ct">Sudoku Detective</h1><p>50 casi. Sei sospettati. Un solo bugiardo.</p>
+<svg viewBox="0 0 640 420" preserveAspectRatio="xMidYMax meet" role="img" aria-label="I sei sospettati davanti alla villa, di notte">
+<use href="#villaart"/>
 <path d="M-2000 392h4640v28H-2000z" fill="#1c1410"/><use href="#f3" x="14" y="270" width="150" height="150"/><use href="#f4" x="476" y="270" width="150" height="150"/><use href="#f2" x="108" y="258" width="162" height="162"/><use href="#f5" x="370" y="258" width="162" height="162"/><use href="#f1" x="186" y="250" width="170" height="170"/><use href="#f0" x="284" y="250" width="170" height="170"/><path d="M0 414h640v6H0z" fill="#1c1410"/></svg>
 <div><button id="play">Gioca</button><button id="inst"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>Scarica l'app sul telefono</button><a id="site" href="https://lorenzomurru-prog.github.io/sudoku-detective/" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>Scarica l'app sul telefono</a><button id="cmap">Scegli il livello</button></div></section>
 <header>
@@ -151,7 +156,9 @@ dialog{background:var(--card);color:var(--ink);border:3px solid var(--line);bord
   <li><h3>Smaschera il ladro</h3>Tra i sospettati rimasti, la frase falsa è del ladro. Se non è chiaro, prova «E se mentisse…?». Hai due accuse; errori, indizi e griglia incompleta costano una stella.</li>
 </ol></div>
 <footer>Effetti: <a href="https://github.com/catdad/canvas-confetti">canvas-confetti</a> (ISC), <a href="https://github.com/rough-stuff/rough-notation">rough-notation</a> (MIT), <a href="https://github.com/KilledByAPixel/ZzFX">ZzFX</a> (MIT). Da tastiera: frecce, 1–6, N per gli appunti, Canc, Z per annullare.</footer>
-<dialog id="map" aria-labelledby="mt"><h2 id="mt">I 50 casi della villa</h2><p id="mp"></p><div id="bar"><i></i></div><div id="lv"></div><p>Oppure un caso casuale, fuori dalla campagna:</p><div class="tools" id="rand"><button data-go="facile">Facile</button><button data-go="medio">Medio</button><button data-go="difficile">Difficile</button></div><div class="tools"><button id="mc">Chiudi</button></div></dialog>
+<dialog id="map" aria-labelledby="mt"><h2 id="mt">I 50 casi della villa</h2><p id="mp"></p><div id="bar"><i></i></div><div id="lv"></div><p>Oppure un caso casuale, fuori dalla campagna:</p><div class="tools" id="rand"><button data-go="facile">Facile</button><button data-go="medio">Medio</button><button data-go="difficile">Difficile</button></div><div class="tools"><button id="mbook">La storia</button><button id="mc">Chiudi</button></div></dialog>
+<dialog id="story" aria-labelledby="sh"><header><p id="sc"></p><h2 id="sh"></h2></header><svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMax meet" aria-hidden="true" id="sart"></svg><div><p id="sx" aria-live="polite"></p><div class="tools"><button id="sskip">Salta</button><button id="snext">Avanti</button></div></div></dialog>
+<dialog id="book" aria-labelledby="bt"><h2 id="bt">Il tuo taccuino</h2><ol id="chs"></ol><div class="tools"><button id="bc">Chiudi</button></div></dialog>
 <dialog id="diary" aria-labelledby="yt"><h2 id="yt">I tuoi progressi</h2><div id="facts"></div>
 <div id="mon"><button id="mp0" aria-label="Mese precedente">←</button><strong id="mname"></strong><button id="mp1" aria-label="Mese successivo">→</button></div><div id="cal"></div>
 <h2>Cambi telefono?</h2><p>Copia questo codice e incollalo nell'altro dispositivo. Si aggiunge ai progressi che trova, senza cancellarli.</p>
@@ -161,6 +168,7 @@ dialog{background:var(--card);color:var(--ink);border:3px solid var(--line);bord
 <dialog id="dlg" aria-labelledby="dt"><h2 id="dt">Chi è il ladro?</h2><p id="dp"></p><div id="who"></div><button id="close">Ci penso ancora</button></dialog>
 <script src="engine.js"></script>
 <script src="levels.js"></script>
+<script src="story.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/rough-notation@0.5.1/lib/rough-notation.iife.js"></script>
 <script>{
@@ -192,7 +200,7 @@ const play = async n => { if (mute) return; try { const m = await load(); if (m)
 const LOOT = [['Il rubino scomparso', 'il rubino', '#e0183c'], ['Lo smeraldo scomparso', 'lo smeraldo', '#13a56b'], ['Lo zaffiro scomparso', 'lo zaffiro', '#2b62e3'], ['Il topazio scomparso', 'il topazio', '#ff9d1c'], ["L'ametista scomparsa", "l'ametista", '#9350e0'], ['Il diamante scomparso', 'il diamante', '#a9dcf2']];
 const day = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-'); };
 const KEY = 'sudoku-detective-1';
-let S = { cur: null, games: {} }, G, K, sel = -1, note = false, hot = -1, hist = [], ring, X = null, cited = -1, tv = true, asking = 'accuse', want = null;
+let S = { cur: null, games: {} }, G, K, sel = -1, note = false, hot = -1, hist = [], ring, X = null, cited = -1, tv = true, asking = 'accuse', want = null, due = [];
 const LEVELS = ['facile', 'medio', 'difficile'];
 // Campagna: slot 'l1'…'l50'; S.prog ricorda le stelle migliori di ogni livello vinto.
 const num = (k = S.cur) => /^l\d+$/.test(k) ? +k.slice(1) : 0;
@@ -242,7 +250,7 @@ function open(slot, renew) {
   if (slot === 'daily') { if (!old || old.seed !== day()) S.games.daily = fresh(day(), 'medio'); }
   else if (!old || old.done || renew) S.games[slot] = fresh(slot === 'guida' || num(slot) ? slot : Math.random().toString(36).slice(2, 9), slot);
   if (num(slot) && num(slot) <= 10 && S.games[slot].lv !== 2) { S.games[slot] = fresh(slot, slot); S.games[slot].lv = 2; } // i primi dieci casi sono stati rifatti
-  S.cur = slot; G = S.games[slot]; E.view(stage()); K = slot === 'guida' ? GUIDE : num(slot) ? CASES[num(slot) - 1] : E.generate(G.seed, G.level + (G.ver || '')); X = null; tv = true;
+  due = []; S.cur = slot; G = S.games[slot]; E.view(stage()); K = slot === 'guida' ? GUIDE : num(slot) ? CASES[num(slot) - 1] : E.generate(G.seed, G.level + (G.ver || '')); X = null; tv = true;
   G.v = G.v.map((v, i) => K.giv[i] >= 0 ? K.giv[i] : v);
   sel = slot === 'guida' ? 26 : K.crime; hot = -1; hist = []; note = false;
   const loot = LOOT[E.rng(G.seed + 'x')() * 6 | 0];
@@ -361,7 +369,7 @@ function draw() {
   if (guide) STEPS[G.step].at()?.classList.add('go');
   if (num() === 1 && !G.done && !X && !touched()) { const f = E.nextCell(G.v, [], K.crime, null); if (f && f[0].i !== undefined) cells[f[0].i].classList.add('go'); }
   $('share').hidden = S.cur === 'guida';
-  $('again').textContent = n && G.done === 'lost' ? 'Riprova' : n && n < CASES.length ? `Livello ${n + 1}` : n ? 'Vedi i livelli' : S.cur === 'guida' ? `Vai al livello ${top()}` : 'Nuovo caso';
+  $('again').textContent = due.length ? due[0].at === 50 ? 'Scopri la verità' : 'Continua la storia' : n && G.done === 'lost' ? 'Riprova' : n && n < CASES.length ? `Livello ${n + 1}` : n ? 'Vedi i livelli' : S.cur === 'guida' ? `Vai al livello ${top()}` : 'Nuovo caso';
   $('undo').disabled = !hist.length || !!G.done;
   $('end').hidden = !G.done;
   if (G.done) finale();
@@ -438,8 +446,8 @@ function finale() {
   $('ex').textContent = !K.st.length ? `C'era ${c} dietro il punto interrogativo, ${E.at(K.crime)}. Tempo: ${clock()}.` : `${c} diceva: «${E.text(K.st[K.culprit])}» In realtà ${E.vars(K.st[K.culprit]).map(where).join(' e ')}. Al momento del furto, alle ${E.HOURS[K.crime / 6 | 0]}, era ${E.IN[K.crime % 6]}. Tempo: ${clock()}.`;
   if (win && S.cur === 'daily') $('ex').textContent += ` Serie: ${giorni(streak())}.`;
   if (win && num() === CASES.length && ended()) {
-    $('et').textContent = 'Hai finito il gioco!';
-    $('ex').textContent += ` Hai risolto tutti i ${CASES.length} casi con ${total()} stelle su ${CASES.length * 3}. La villa può dormire tranquilla.`;
+    $('et').textContent = due.length ? 'Preso! Il ladro è Menta. Di nuovo.' : 'Hai finito il gioco!';
+    $('ex').textContent += ` Hai risolto tutti i ${CASES.length} casi con ${total()} stelle su ${CASES.length * 3}.`;
   }
 }
 
@@ -525,11 +533,13 @@ function accuse(p) {
     $('villa').classList.remove('shake'); void $('villa').offsetWidth; $('villa').classList.add('shake');
     draw(); return save();
   }
-  G.done = p === K.culprit ? 'win' : 'lost'; G.part = !full(); hot = K.st.length ? K.culprit : -1;
+  G.done = p === K.culprit ? 'win' : 'lost'; G.part = !full(); hot = K.st.length ? K.culprit : -1; due = [];
   ring?.remove(); ring = null;
   const show = cells.filter((c, i) => G.v[i] !== K.sol[i]);
   const won = num();
+  const had = reached();
   if (won && G.done === 'win') prog()[won] = Math.max(prog()[won] || 0, stars());
+  due = SCENES.filter(c => c.at > had && isOpen(c));
   record();
   const all = won === CASES.length && ended() && G.done === 'win';
   G.v = K.sol.slice(); say(''); draw(); save();
@@ -564,13 +574,14 @@ function openMap() {
   const p = prog(), t = top(), won = Object.keys(p).length;
   $('mp').textContent = ended() ? `Tutti risolti, con ${total()} stelle su ${CASES.length * 3}. Rigioca quelli da perfezionare.` : `Risolti ${won} su ${CASES.length}, ${total()} stelle. Vinci un caso per aprire il successivo: i primi dieci sono facili, poi si complica.`;
   $('bar').firstChild.style.width = won / CASES.length * 100 + '%';
-  $('lv').innerHTML = CASES.map((c, i) => { const n = i + 1, s = p[n], shut = n > t && !s; return `<button data-go="l${n}" class="${n === num() ? 'cur' : s ? 'won' : ''}"${shut ? ' disabled' : ''} aria-label="Livello ${n}${s ? `, risolto con ${s} stelle` : shut ? ', bloccato' : ''}">${n}<small>${s ? '★'.repeat(s) : shut ? '·' : 'Gioca'}</small></button>`; }).join('');
+  $('lv').innerHTML = CASES.map((c, i) => { const head = i % 10 ? '' : `<h3>${reached() >= i ? `${i / 10 + 1}. ${CHAPTERS[i / 10].title}` : `Capitolo ${i / 10 + 1}`}</h3>`, n = i + 1, s = p[n], shut = n > t && !s; return head + `<button data-go="l${n}" class="${n === num() ? 'cur' : s ? 'won' : ''}"${shut ? ' disabled' : ''} aria-label="Livello ${n}${s ? `, risolto con ${s} stelle` : shut ? ', bloccato' : ''}">${n}<small>${s ? '★'.repeat(s) : shut ? '·' : 'Gioca'}</small></button>`; }).join('');
   $('map').showModal();
 }
+$('mbook').onclick = () => { $('map').close(); openBook(); };
 $('map').onclick = e => {
   const k = e.target.closest('[data-go]')?.dataset.go;
   if (k || e.target.id === 'mc') $('map').close();
-  if (k) { if (!$('cover').hidden) cover(false); choose(k); }
+  if (k) { if (!$('cover').hidden) cover(false); choose(k); prologue(); }
 };
 function go(k, renew) { save(); open(k, renew); }
 $('stay').onclick = () => $('ask').close();
@@ -588,6 +599,7 @@ for (const [id, d] of [['prev', -1], ['next', 1]]) $(id).onclick = () => $('st')
 $('close').onclick = () => $('dlg').close();
 $('who').onclick = e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; if (asking === 'suppose') { $('dlg').close(); suppose(+b.dataset.a); } else accuse(+b.dataset.a); };
 $('again').onclick = () => {
+  if (due.length) return scene(due.shift(), () => $('again').onclick());
   const n = num();
   if (n === CASES.length && G.done === 'win') return openMap();
   go(n ? 'l' + (G.done === 'win' ? n + 1 : n) : LEVELS.includes(S.cur) ? S.cur : S.cur === 'guida' ? 'l' + top() : 'medio');
@@ -609,7 +621,7 @@ function linked() {
 }
 addEventListener('hashchange', () => { const k = linked(); if (k) { document.querySelectorAll('dialog[open]').forEach(d => d.close()); if (k !== S.cur) go(k); cover(true); } });
 addEventListener('keydown', e => {
-  if (!$('cover').hidden || $('dlg').open || $('ask').open || $('map').open || $('diary').open || G.done) return;
+  if (!$('cover').hidden || $('dlg').open || $('ask').open || $('map').open || $('diary').open || $('story').open || $('book').open || G.done) return;
   const k = e.key, mv = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -6, ArrowDown: 6 }[k];
   if (k.toLowerCase() === 'z') { e.preventDefault(); return undo(); }
   if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -621,7 +633,58 @@ addEventListener('keydown', e => {
   else if (k === 'Backspace' || k === 'Delete') put(-1);
   else if (k.toLowerCase() === 'n') { note = !note; draw(); }
 });
-setInterval(() => { if (!G || G.done || document.hidden || !$('cover').hidden) return; G.t++; $('clock').textContent = clock(); if (G.t % 5 === 0) save(); }, 1000);
+setInterval(() => { if (!G || G.done || document.hidden || !$('cover').hidden || $('story').open) return; G.t++; $('clock').textContent = clock(); if (G.t % 5 === 0) save(); }, 1000);
+
+// ---------- storia ----------
+const { CHAPTERS, SCENES } = STORY, seen = () => S.seen ||= {};
+const reached = () => ended() ? CASES.length : top() - 1; // livelli vinti di fila dal primo
+const isOpen = c => c.at <= reached();
+let play_ = null; // scena in corso: { c, k, then }
+function gemArt(x, y, z, color, fake) {
+  return `<g transform="translate(${x} ${y}) scale(${z})"><g fill="${color}"${fake ? ' opacity=".55"' : ''}><path d="M-28-26h56l16 22-44 42-44-42z"/><path d="M-28-26l10 22h36l10-22z" fill="#fff" opacity=".45"/><path d="M18-4h26L0 38z" fill="#000" opacity=".22"/></g><path d="M-28-26h56l16 22-44 42-44-42zM-44-4h88M-28-26l10 22L0 38 18-4l10-22" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="1.5"/>${fake ? '<path d="M-6-26l8 16-10 12 9 12" fill="none" stroke="#1c1410" stroke-width="2.5"/>' : '<path d="M34-44v16M26-36h16M-44-34v10M-49-29h10" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>'}</g>`;
+}
+function noteArt(x, y, lines, cut, stamp) {
+  const h = lines.length * 30 + 56;
+  return `<g transform="translate(${x} ${y}) rotate(-4)"><path d="M-146 8h300v${h}h-300z" fill="#0003"/><path d="${cut ? 'M-150 4l40-5 50 6 60-7 50 6 50-5 50 4' : 'M-150 0h300'}V${h}h-300z" fill="#fff8e1"/>${stamp ? '<path d="M58 3a44 38 0 0 0 84 0" fill="none" stroke="#d3202a" stroke-width="4"/><text x="100" y="26" text-anchor="middle" font-size="26" font-weight="700" fill="#d3202a">D</text>' : ''}${lines.map((l, i) => `<text x="-126" y="${50 + i * 30}" font-size="22" font-style="italic" fill="#1c1410">${l}</text>`).join('')}</g>`;
+}
+function panelArt(p) {
+  let a = '<path d="M-2000-2000h4640v2360h-4640z" fill="#0000"/><path d="M-2000 352h4640v900h-4640z" fill="#0004"/>';
+  if (p.villa) a += '<use href="#villaart" transform="translate(16 -42) scale(.95)"/><path d="M-2000 372h4640v900h-4640z" fill="#1c1410"/>';
+  else a += '<circle cx="320" cy="190" r="170" fill="#fff" opacity=".1"/>';
+  const w = p.who || [], side = w.length && (p.note || p.gem), z = w.length > 3 ? 168 : w.length === 1 ? 270 : 220, room = side ? 250 : w.length > 3 ? 620 : z * w.length * .95, x0 = side ? 10 : 320 - room / 2;
+  if (p.note) a += noteArt(side ? 465 : 320, side ? 90 : 110, p.note, p.cut, p.stamp);
+  if (p.gem) a += gemArt(side ? 470 : 320, side ? 210 : 190, side ? 2.2 : 3.4, p.gem, p.fake);
+  if (p.bag) a += '<path d="M250 150q0-60 70-60t70 60" fill="none" stroke="#1c1410" stroke-width="16"/><path d="M140 170q0-26 26-26h308q26 0 26 26l22 190H118z" fill="#5c3020"/><path d="M140 170q0-26 26-26h308q26 0 26 26l3 26H137z" fill="#7a4229"/><path d="M296 178h48v36h-48z" fill="#ffd21a"/><path d="M300 262h40M320 242v40" stroke="#fff" stroke-width="12"/>' + LOOT.map((l, i) => gemArt(115 + i * 82, 338 + (i % 2) * 12, .85, l[2])).join('');
+  w.forEach((f, i) => { const step = w.length > 1 ? (room - z) / (w.length - 1) : (room - z) / 2; a += `<use href="#f${f}" x="${x0 + (w.length > 1 ? step * i : step)}" y="${400 - z}" width="${z}" height="${z}"/>`; });
+  return a;
+}
+function scene(c, then, replay) { play_ = { c, k: 0, then, replay }; panel(); if (!$('story').open) $('story').showModal(); $('snext').focus(); }
+function panel() {
+  const { c, k } = play_, p = c.panels[k], ch = CHAPTERS[c.ch], last = k === c.panels.length - 1;
+  $('story').style.setProperty('--c', ch.color);
+  $('sart').innerHTML = `<g id="pp">${panelArt(p)}</g>`;
+  $('sc').textContent = c.at === 50 ? 'Il finale' : `Capitolo ${c.ch + 1} di ${CHAPTERS.length}`;
+  $('sh').textContent = p.end ? 'Fine' : ch.title;
+  $('sx').textContent = p.t + (last && c.clue && !p.end ? ' Indizio nel taccuino: ' + c.clue : '') + (p.end && ended() ? ` Hai risolto tutti i ${CASES.length} casi con ${total()} stelle su ${CASES.length * 3}.` : '');
+  $('snext').textContent = !last ? 'Avanti' : c.at === 50 && !play_.replay ? 'Chiudi il caso' : play_.replay ? 'Chiudi' : c.at ? 'Prossimo caso' : 'Inizia a indagare';
+  $('sskip').hidden = last;
+}
+$('snext').onclick = () => { if (play_.k < play_.c.panels.length - 1) { play_.k++; panel(); } else endScene(); };
+$('sskip').onclick = endScene;
+function endScene() { const p = play_; play_ = null; if ($('story').open) $('story').close(); if (!p) return; seen()[p.c.at] = 1; save(); p.then?.(); }
+$('story').oncancel = e => { e.preventDefault(); endScene(); }; // tasto Esc o Indietro
+function prologue() { if (num() === 1 && !seen()[0] && !prog()[1]) scene(SCENES[0], () => {}); }
+function openBook() {
+  $('chs').innerHTML = CHAPTERS.map((ch, i) => {
+    const mine = SCENES.map((c, n) => [c, n]).filter(([c]) => c.ch === i), on = reached() >= i * 10;
+    if (!on) return `<li class="shut"><h3>Capitolo ${i + 1}</h3><p>Si apre dopo il livello ${i * 10}.</p></li>`;
+    const got = mine.filter(([c]) => isOpen(c));
+    return `<li><h3>${i + 1}. ${ch.title}</h3>${got.filter(([c]) => c.clue).map(([c]) => `<p>${c.at === 50 ? '' : 'Indizio: '}${c.clue}</p>`).join('') || '<p>Ancora nessun indizio.</p>'}${got.length ? `<div class="tools">${got.map(([c, n]) => `<button data-n="${n}">${c.at === 0 ? 'Prologo' : c.at === 50 ? 'Il finale' : 'Dopo il caso ' + c.at}${seen()[c.at] ? '' : ' (nuovo)'}</button>`).join('')}</div>` : ''}</li>`;
+  }).join('');
+  $('book').showModal();
+}
+$('chs').onclick = e => { const n = e.target.dataset.n; if (n) { $('book').close(); scene(SCENES[n], openBook, 1); } };
+$('bc').onclick = () => $('book').close();
 
 // ---------- copertina e installazione ----------
 const behind = document.querySelectorAll('header,main,.how,footer');
@@ -641,7 +704,7 @@ addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt_ = e; 
 addEventListener('appinstalled', () => $('inst').hidden = true);
 $('inst').onclick = async () => { if (!prompt_ || !/Android/.test(navigator.userAgent)) return $('how2').showModal(); const p = prompt_; prompt_ = null; await p.prompt(); };
 $('hc').onclick = () => $('how2').close();
-$('play').onclick = () => { load(); cover(false); };
+$('play').onclick = () => { load(); cover(false); prologue(); };
 $('cmap').onclick = openMap;
 if (hosted && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 

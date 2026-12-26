@@ -1,7 +1,7 @@
 // Offline: i file del gioco vengono dalla rete se c'è, altrimenti dalla copia salvata.
 // Caratteri ed effetti, a versione fissa, vengono sempre dalla copia salvata.
-const CACHE = 'sudoku-detective-1';
-const OWN = ['./', 'engine.js', 'levels.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-180.png'];
+const CACHE = 'sudoku-detective-2';
+const OWN = ['./', 'engine.js', 'levels.js', 'story.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-180.png'];
 const FONTS = 'https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Archivo:wght@400;600;700&display=swap';
 const LIBS = ['canvas-confetti@1.9.3/dist/confetti.browser.js', 'rough-notation@0.5.1/lib/rough-notation.iife.js', 'zzfx@1.3.2/ZzFX.js'].map(p => 'https://cdn.jsdelivr.net/npm/' + p);
 const FAR = /^https:\/\/(cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
