@@ -6,9 +6,15 @@ Un sudoku 6×6 in cui i numeri sono sospettati. Le righe sono le ore, le colonne
 - caso del giorno, casi casuali e caso guidato
 - lettura delle testimonianze sulla griglia, ipotesi «E se mentisse…?» e indizi spiegati passo per passo
 
-## Provarlo
+## Giocare
 
-Non c'è nulla da compilare. Serve la connessione per caratteri ed effetti.
+https://lorenzomurru-prog.github.io/sudoku-detective/
+
+Si installa sul telefono dal browser («Aggiungi alla schermata Home») e poi funziona anche senza connessione.
+
+## Provarlo in locale
+
+Non c'è nulla da compilare. Alla prima apertura serve la connessione per caratteri ed effetti.
 
 ```bash
 python3 -m http.server 8765
@@ -23,6 +29,7 @@ Poi apri http://localhost:8765. I progressi restano nel browser.
 | `index.html` | interfaccia, grafica e partita |
 | `engine.js` | generatore, risolutore e spiegazioni |
 | `levels.js` | i 50 livelli, creati da `build-levels.js` |
+| `sw.js`, `manifest.webmanifest`, `icons/` | installazione e uso offline |
 | `test*.js` | verifiche: `node test.js`, `node test-explain.js`, `node test-levels.js` |
 
 ## Librerie
