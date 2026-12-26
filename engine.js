@@ -166,7 +166,7 @@
       for (let s = 0; s < N; s++) for (; ;) {
         const kind = kinds[int(kinds.length)];
         const q = { kind, s, y: (s + 1 + int(5)) % N, r: int(N), c: int(N) };
-        if ((count[kind] || 0) >= 2 || check(q, sol) !== (s !== culprit)) continue;
+        if ((count[kind] || 0) >= (L.max || 2) || check(q, sol) !== (s !== culprit)) continue;
         if (kind === 'notIn' && q.r * N + q.c === crime) continue;
         count[kind] = (count[kind] || 0) + 1;
         st.push(q);
@@ -197,12 +197,15 @@
   // Deduce passo per passo ricordando da cosa dipende ogni conclusione; alla fine
   // restano solo i passi necessari. liar = null: si usano solo le regole del sudoku.
   const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' o ' + a[a.length - 1];
-  const at = i => `alle ${HOURS[i / N | 0]} ${IN[i % N]}`;
+  // Nei primi livelli stanze, ore e ali non hanno ancora un nome: si parla di righe e colonne.
+  let show = { rooms: true, hours: true, wings: true };
+  const view = v => { show = v; };
+  const at = i => (show.hours ? `alle ${HOURS[i / N | 0]}` : `nella riga ${(i / N | 0) + 1}`) + (show.rooms ? ' ' + IN[i % N] : `, colonna ${i % N + 1}`);
   const cap = s => s[0].toUpperCase() + s.slice(1);
   function unitName(u) {
     const r = u[0] / N | 0, c = u[0] % N;
-    return (u[5] / N | 0) === r ? `alle ${HOURS[r]}` : u[5] % N === c ? IN[c]
-      : `tra le ${HOURS[r]} e le ${HOURS[r + 1]}, nell'ala ${c ? 'est' : 'ovest'},`;
+    return (u[5] / N | 0) === r ? (show.hours ? `alle ${HOURS[r]}` : `nella riga ${r + 1}`) : u[5] % N === c ? (show.rooms ? IN[c] : `nella colonna ${c + 1}`)
+      : !show.wings ? `nel riquadro ${['in alto', 'al centro', 'in basso'][r / 2]} a ${c ? 'destra' : 'sinistra'}` : `tra le ${HOURS[r]} e le ${HOURS[r + 1]}, nell'ala ${c ? 'est' : 'ovest'},`;
   }
   function run(grid, st, crime, liar, talkFirst) {
     const D = Array(36).fill(63), el = {}, placed = Array(36).fill(null), nodes = [], todo = [];
@@ -316,6 +319,6 @@
     return D.map((m, i) => grid[i] >= 0 ? 0 : m);
   }
 
-  const api = { N, PEOPLE, ROOMS, IN, HOURS, UNITS, PEERS, rng, vars, cellOf, text, check, hypothesis, generate, run, refute, nextCell, suspects, rate, read, notes, LEVEL };
+  const api = { N, PEOPLE, ROOMS, IN, HOURS, UNITS, PEERS, rng, vars, cellOf, text, check, hypothesis, generate, run, refute, nextCell, suspects, rate, read, notes, LEVEL, view, at };
   if (typeof module !== 'undefined') module.exports = api; else root.Engine = api;
 })(this);

@@ -2,7 +2,8 @@
 
 Un sudoku 6×6 in cui i numeri sono sospettati. Le righe sono le ore, le colonne le stanze di una villa e i riquadri due ore in un'ala. Ognuno rilascia una testimonianza e mente solo il ladro, cioè chi si trovava sul luogo del furto.
 
-- 50 livelli fissi, dal facile al molto difficile, da sbloccare in ordine
+- 50 livelli fissi, da sbloccare in ordine: i primi 10 introducono una regola alla volta, poi la difficoltà sale fino al 50
+- link di sfida (`#livello-7`, `#oggi`), serie di giorni e codice per spostare i progressi
 - caso del giorno, casi casuali e caso guidato
 - lettura delle testimonianze sulla griglia, ipotesi «E se mentisse…?» e indizi spiegati passo per passo
 
