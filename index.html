@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<title>Sudoku Detective</title>
+<meta name="claude:search" content="Gioco di logica in italiano: un sudoku 6x6 in cui i numeri sono sei sospettati, le righe sono ore e le colonne stanze di una villa. Si leggono sei testimonianze, una sola falsa, si completa la griglia e si accusa il ladro. Campagna di 50 livelli dal facile al molto difficile, caso guidato, caso del giorno e casi casuali, con ipotesi da provare e indizi spiegati. Aspetto da libro giallo, con ritratti illustrati. Simile a sudoku, Cluedo, puzzle logico, mystery game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Archivo:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd21a,#2c1730);--ink:light-dark(#1c1410,#fff3d6);--card:light-dark(#fffdf4,#432748);--line:light-dark(#1c1410,#b893b5);--red:light-dark(#d3202a,#ff5a5f);--soft:light-dark(#fff0a8,#5b3a60);--floor:light-dark(#fff7d6,#38203d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Archivo,system-ui,sans-serif;overflow-x:clip}
+main,header,footer{max-width:1120px;margin:auto;padding:16px max(16px,3vw)}
+h1,h2,h3{font-family:"Alfa Slab One",Rockwell,serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,5.4vw,50px)}h2{font-size:22px;margin-bottom:6px}p{margin:0}
+button{font:600 15px Archivo,system-ui,sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:8px;min-height:44px;padding:6px 14px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}button:disabled{opacity:.45;cursor:default}
+header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 20px;align-items:center;padding-bottom:4px}
+header p{max-width:62ch;margin-top:8px;font-size:17px}
+#gem{width:clamp(84px,14vw,136px)}
+nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;grid-column:1/-1;margin-top:6px}
+nav span{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}
+main{display:grid;gap:20px;align-items:start}
+@media(min-width:860px){main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px}}
+#villa{background:var(--card);border:3px solid var(--line);border-radius:12px;padding:8px;box-shadow:6px 6px 0 light-dark(#1c141033,#0005)}
+.wings{display:grid;grid-template-columns:30px 1fr 1fr;text-align:center;font-weight:700;font-size:14px}
+#rooms{display:grid;grid-template-columns:30px repeat(6,minmax(0,1fr));text-align:center;font-size:13px}
+#rooms div{padding:2px 0 4px;letter-spacing:-.03em}#rooms svg{display:block;width:24px;height:24px;margin:auto}
+@media(max-width:430px){#rooms div{font-size:13px;letter-spacing:-.06em}#rooms i{display:none}#rooms u{display:inline!important}}#rooms i{font-style:normal}#rooms u{display:none;text-decoration:none}
+#body{display:grid;grid-template-columns:30px minmax(0,1fr)}
+#hours{display:grid;grid-template-rows:repeat(6,1fr);align-items:center;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+#grid{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border:2px solid var(--line)}
+.c{position:relative;aspect-ratio:1;min-height:0;padding:0;border:0;border-radius:0;background:var(--floor);box-shadow:inset 0 0 0 .5px light-dark(#1c141066,#fff3);overflow:hidden}
+.c.r{border-right:3px solid var(--line)}.c.b{border-bottom:3px solid var(--line)}
+.c svg.f{position:absolute;inset:0;width:100%;height:100%}
+.c.given{background:var(--p)}.c.mine::after{content:"";position:absolute;inset:auto 0 0;height:5px;background:var(--p)}
+.c.look{background:light-dark(#ffe26a,#77507c)}.c.given.look{background:var(--p);box-shadow:inset 0 0 0 4px light-dark(#fff,#fff3d6)}
+.c.sel{box-shadow:inset 0 0 0 4px var(--ink)}.c.bad{box-shadow:inset 0 0 0 4px var(--red)}.c.bad.sel{box-shadow:inset 0 0 0 4px var(--red),inset 0 0 0 6px var(--ink)}
+.c:focus-visible{outline-offset:-3px;z-index:1}
+.c b{position:absolute;inset:0;display:grid;place-items:center;font:400 34px "Alfa Slab One",serif;color:var(--red)}
+.c .n{position:absolute;inset:3px;display:grid;grid-template-columns:repeat(3,1fr);place-items:center;font-size:13px;font-weight:700;line-height:1}
+.pop svg.f{animation:pop .28s cubic-bezier(.3,1.6,.6,1)}@keyframes pop{from{transform:scale(.4) rotate(-14deg)}}
+.flip{animation:flip .5s both}@keyframes flip{from{transform:rotateY(90deg)}}
+#pick{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:12px}
+#pick button,#who button{padding:0;overflow:hidden;display:block;font-size:13px;letter-spacing:-.03em}
+#pick svg,#who svg{display:block;width:100%;background:var(--p);height:auto}#pick span,#who span{display:block;padding:4px 0}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#accuse{background:var(--red);border-color:var(--line);color:light-dark(#fff,#2c1730);font:400 18px "Alfa Slab One",serif;flex:1 1 150px}
+#msg{min-height:24px;margin-top:10px;font-weight:600}
+#st{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+#st li{position:relative;display:grid;grid-template-columns:56px minmax(0,1fr) auto;background:var(--card);border:2px solid var(--line);border-radius:10px;overflow:hidden}
+#st li{background:linear-gradient(90deg,var(--p) 56px,var(--card) 0)}#st svg.f{width:56px;height:62px;align-self:end}
+#st .say{border:0;border-radius:0;background:none;text-align:left;font-weight:400;font-size:16px;line-height:1.3;padding:8px 10px}
+#st .say strong{display:block;font-size:14px}#st .say em{font-style:normal;font-size:14px;font-weight:700;display:block}
+#st .no{color:var(--red)}#st li.on{background:linear-gradient(90deg,var(--p) 56px,var(--soft) 0)}
+#st .mk{border:0;border-left:2px solid var(--line);border-radius:0;background:none;font-size:13px;width:84px;padding:4px}
+#st .mk[data-m="1"]{background:light-dark(#1c1410,#fff3d6);color:light-dark(#fff,#2c1730)}#st .mk[data-m="2"]{background:var(--red);color:light-dark(#fff,#2c1730)}
+.stamp{position:absolute;right:12px;top:50%;font:400 24px "Alfa Slab One",serif;color:var(--red);border:4px solid var(--red);border-radius:6px;padding:4px 10px;background:var(--card);transform:translateY(-50%) rotate(-9deg);animation:stamp .35s .5s both cubic-bezier(.2,1.5,.6,1)}
+@keyframes stamp{from{transform:translateY(-50%) scale(3) rotate(14deg);opacity:0}}
+#end{grid-column:1/-1;background:var(--ink);color:var(--bg);border-radius:12px;padding:20px;display:grid;gap:10px}
+#end h2{font-size:30px}#end div{display:flex;gap:8px;flex-wrap:wrap}#stars{font-size:32px;line-height:1}
+#end[hidden]{display:none}
+#box,#hyp{background:var(--card);border:3px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:12px;display:grid;gap:10px}
+#box[hidden],#hyp[hidden]{display:none}#box div,#hyp div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#box small{font-size:14px;font-weight:700;margin-right:auto}
+#hyp{background:var(--ink);color:var(--bg)}#hyp strong{font:400 19px "Alfa Slab One",serif}
+#villa.hyp{border-style:dashed;border-color:var(--red)}.c.ghost svg.f{opacity:.6}.c.ghost{box-shadow:inset 0 0 0 3px var(--p)}.c.dead{box-shadow:inset 0 0 0 4px var(--red)}
+.c.out{background:repeating-linear-gradient(135deg,var(--floor) 0 7px,light-dark(#0002,#fff2) 7px 9px)}
+.c s{position:absolute;inset:0;display:grid;place-items:center;font:400 40px "Alfa Slab One",serif;color:var(--red);opacity:.4;text-decoration:none}
+.tip{position:absolute;inset:0;display:flex;flex-wrap:wrap;gap:3px;align-content:center;justify-content:center}.tip span{width:26px;height:26px;border-radius:50%;background:var(--q);color:#1c1410;border:2px solid #1c1410;display:grid;place-items:center;font-size:13px;font-weight:700;line-height:1}
+#box strong{font-size:17px}@media(max-width:859px){#box.read{order:5}#box.read button{flex:1}}
+.go{outline:4px solid var(--red);outline-offset:2px;animation:go 1s infinite alternate}.c.go,#st li.go{outline-offset:-4px;z-index:2}@keyframes go{to{outline-color:transparent}}
+#sth{display:flex;align-items:center;gap:8px}#sth h2{margin:0;flex:1}#sth button{display:none;width:44px;padding:0}
+@media(max-width:859px){main{gap:12px;padding-top:8px}#left{display:contents}#left>*{margin-top:0}#villa{order:1}#box{order:2}#hyp{order:3}#right{order:4}#pick{order:6}.tools{order:7}#msg{order:8}#end{order:9}
+#right p{display:none}#sth button{display:block}#st{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:8px;padding-bottom:4px}#st li{flex:0 0 min(86%,360px);scroll-snap-align:start}
+header p{font-size:16px;margin-top:4px}header p span{display:none}#gem{width:72px}nav button{padding:6px 10px}}
+.how{background:var(--red);color:light-dark(#fff,#2c1730)}
+.how ol{max-width:1120px;margin:auto;padding:24px max(16px,3vw);list-style:none;display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.how h3{font-size:19px;margin-bottom:6px}footer{font-size:14px}footer a{color:inherit}
+#map{width:min(620px,calc(100vw - 24px))}#lv{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;margin:14px 0}@media(max-width:600px){#lv{grid-template-columns:repeat(5,minmax(0,1fr))}}
+#lv button{padding:4px 0;font:400 17px "Alfa Slab One",serif;line-height:1.1}#lv small{display:block;font:700 13px Archivo,sans-serif;letter-spacing:-.05em}#lv .won{background:var(--soft)}#lv .cur{background:var(--red);color:light-dark(#fff,#2c1730)}
+#bar{height:12px;border:2px solid var(--line);border-radius:8px;overflow:hidden;margin-top:10px}#bar i{display:block;height:100%;background:var(--red)}
+dialog{background:var(--card);color:var(--ink);border:3px solid var(--line);border-radius:14px;padding:20px;width:min(520px,calc(100vw - 32px))}dialog::backdrop{background:#1c1410b0}
+#who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.shake{animation:shake .4s}@keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-5px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
+<header>
+  <div><h1 id="title">Sudoku Detective</h1><p id="crime"></p></div>
+  <svg id="gem" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="58" fill="#1c1410" stroke="var(--red)" stroke-width="4"/><ellipse cx="60" cy="96" rx="32" ry="7" fill="#fff2"/><g id="gemc"><path d="M32 34h56l16 22-44 42L16 56z"/><path d="M32 34l10 22h36l10-22z" fill="#fff" opacity=".45"/><path d="M42 56h36L60 98z" fill="#fff" opacity=".2"/><path d="M78 56h26L60 98z" fill="#000" opacity=".22"/><path d="M16 56h88M32 34l10 22 18 42 18-42 10-22" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/></g></svg>
+  <nav aria-label="Casi" id="nav"></nav>
+</header>
+<main>
+  <section id="left" aria-label="Griglia della villa">
+    <div id="villa">
+      <div class="wings"><span></span><span>Ala ovest</span><span>Ala est</span></div>
+      <div id="rooms"></div>
+      <div id="body"><div id="hours"></div><div id="grid"></div></div>
+    </div>
+    <div id="box" hidden aria-live="polite"></div>
+    <div id="hyp" hidden></div>
+    <div id="pick"></div>
+    <div class="tools">
+      <button id="notes" aria-pressed="false">Appunti</button><button id="fill">Compila appunti</button><button id="erase">Cancella</button><button id="undo">Annulla</button><button id="hint">Indizio</button><button id="what">E se mentisse…?</button><button id="accuse">Accusa!</button>
+    </div>
+    <p id="msg" role="status"></p>
+  </section>
+  <section id="right">
+    <div id="sth"><h2>Le testimonianze</h2><button id="prev" aria-label="Testimonianza precedente">←</button><button id="next" aria-label="Testimonianza successiva">→</button></div>
+    <p>Una sola è falsa: quella del ladro. Chi al momento del furto era altrove è innocente, quindi dice il vero. Tocca una frase per vedere sulla griglia cosa ti rivela.</p>
+    <ul id="st"></ul>
+  </section>
+  <section id="end" hidden><span id="stars"></span><h2 id="et"></h2><p id="ex"></p><div><button id="again">Nuovo caso</button><button id="share">Copia risultato</button></div></section>
+</main>
+<div class="how"><ol>
+  <li><h3>Riempi la villa</h3>Ogni persona compare una volta per ora, una per stanza e una per riquadro, cioè due ore in un'ala.</li>
+  <li><h3>Escludi gli innocenti</h3>Guarda il punto interrogativo. Chi si trova già in quell'ora, stanza o riquadro non può essere il ladro: la sua frase è vera.</li>
+  <li><h3>Usa le frasi vere</h3>Tocca una frase: i bollini mostrano dove può essere la persona, le righe dove non può. «Compila appunti» le applica tutte insieme.</li>
+  <li><h3>Smaschera il ladro</h3>Tra i sospettati rimasti, la frase falsa è del ladro. Se non è chiaro, prova «E se mentisse…?». Hai due accuse; errori, indizi e griglia incompleta costano una stella.</li>
+</ol></div>
+<footer>Effetti: <a href="https://github.com/catdad/canvas-confetti">canvas-confetti</a> (ISC), <a href="https://github.com/rough-stuff/rough-notation">rough-notation</a> (MIT), <a href="https://github.com/KilledByAPixel/ZzFX">ZzFX</a> (MIT). Da tastiera: frecce, 1–6, N per gli appunti, Canc, Z per annullare.</footer>
+<dialog id="map" aria-labelledby="mt"><h2 id="mt">I 50 casi della villa</h2><p id="mp"></p><div id="bar"><i></i></div><div id="lv"></div><p>Oppure un caso casuale, fuori dalla campagna:</p><div class="tools" id="rand"><button data-go="facile">Facile</button><button data-go="medio">Medio</button><button data-go="difficile">Difficile</button></div><div class="tools"><button id="mc">Chiudi</button></div></dialog>
+<dialog id="ask" aria-labelledby="at"><h2 id="at">Lasci questo caso?</h2><p>Hai già iniziato a risolverlo. Con un caso nuovo perdi i progressi.</p><div class="tools"><button id="stay">Continua questo</button><button id="renew">Nuovo caso</button></div></dialog>
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt">Chi è il ladro?</h2><p id="dp"></p><div id="who"></div><button id="close">Ci penso ancora</button></dialog>
+<script src="engine.js"></script>
+<script src="levels.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/rough-notation@0.5.1/lib/rough-notation.iife.js"></script>
+<script>{
+const E = Engine, $ = id => document.getElementById(id), P = E.PEOPLE;
+const COL = ['#a77be0', '#c08a52', '#f79abb', '#4dbb8c', '#ee5a4f', '#5fb2ee'];
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+// ---------- ritratti ----------
+const bust = (coat, skin, back, front) => `${back}<path d="M6 64c0-13 11-19 26-19s26 6 26 19z" fill="${coat}"/><path d="M32 45c15 0 26 6 26 19H40z" fill="#0003"/><path d="M27 38h10v9q-5 5-10 0z" fill="${skin}"/><ellipse cx="32" cy="30" rx="11.5" ry="13.5" fill="${skin}"/><path d="M36 17c6 2 8 7 7.500 14S39 42 34 43.500c5-8 5-18 2-26.500z" fill="#0002"/><circle cx="27.500" cy="30" r="1.700" fill="#1c1410"/><circle cx="36.500" cy="30" r="1.700" fill="#1c1410"/>${front}`;
+const FACE = [
+  bust('#5b2f96', '#f3cfae', '<path d="M18 26h28v18H18z" fill="#4a2b1c"/>', '<path d="M28.500 37q3.500 2.500 7 0" stroke="#9c1f3c" stroke-width="2.200" fill="none"/><ellipse cx="32" cy="20" rx="27" ry="6" fill="#3d1d6b"/><path d="M19 19q2-15 13-15t13 15z" fill="#5b2f96"/><path d="M19 16h26v4H19z" fill="#ffd21a"/><circle cx="25" cy="49" r="2" fill="#fff"/><circle cx="32" cy="51" r="2" fill="#fff"/><circle cx="39" cy="49" r="2" fill="#fff"/>'),
+  bust('#2a211c', '#e9b98f', '', '<path d="M20 27q-1-8 2-10v9zM44 27q1-8-2-10v9z" fill="#777"/><path d="M24 35q4-3 8 0 4-3 8 0-3 4-8 1-5 3-8-1z" fill="#4a3226"/><path d="M26 46l6 14 6-14z" fill="#fff"/><path d="M25 46l7 3 7-3v7l-7-3-7 3z" fill="#d3202a"/>'),
+  bust('#fff', '#c98a62', '<path d="M19 24h26v14H19z" fill="#2b1a14"/>', '<path d="M27 36q5 5 10 0z" fill="#fff"/><path d="M21 22h22v-6H21z" fill="#e6e0d5"/><path d="M21 17Q12 14 17 7q4-4 8-2 7-6 14 0 5-2 8 2 5 7-4 10z" fill="#fff"/><path d="M26 46l6 6 6-6-1 9h-10z" fill="#d94f83"/>'),
+  bust('#e9f3ee', '#f0c7a0', '', '<path d="M20 25q0-13 12-13t12 13q-5-6-12-6t-12 6z" fill="#8a8f8c"/><path d="M21 33q2 15 11 15t11-15q-4 5-11 3-7 2-11-3z" fill="#8a8f8c"/><path d="M28 38h8" stroke="#5c3020" stroke-width="2"/><g fill="#ffffff66" stroke="#1c1410" stroke-width="1.600"><circle cx="27" cy="30" r="4.500"/><circle cx="37" cy="30" r="4.500"/></g><path d="M25 48l7 13 7-13z" fill="#1f7a55"/>'),
+  bust('#8e1220', '#8a5637', '<path d="M32 9c-17 0-18 15-17 24-1 8-4 10-3 18h40c1-8-2-10-3-18 1-9 0-24-17-24z" fill="#1d1013"/>', '<path d="M20 28q1-15 12-15t12 15q-3-8-14-8-6 1-10 8z" fill="#1d1013"/><path d="M28 36.500q4 5 8 0-4-2-8 0z" fill="#ff3b4e"/><circle cx="20.500" cy="37" r="2.400" fill="#ffd21a"/><circle cx="43.500" cy="37" r="2.400" fill="#ffd21a"/>'),
+  bust('#1d3f73', '#dca57c', '', '<path d="M22 34q10 12 20 0v5q-10 11-20 0z" fill="#7a3d1d"/><path d="M18 21q14-6 28 0l1 4q-15-5-30 0z" fill="#14233d"/><path d="M17 18Q18 7 32 7t15 11l-1 3q-14-5-28 0z" fill="#fff"/><circle cx="32" cy="15" r="3" fill="#ffd21a"/><path d="M12 53h9M43 53h9" stroke="#ffd21a" stroke-width="3"/><path d="M29 47l3 8 3-8z" fill="#fff"/>')
+];
+$('defs').innerHTML = FACE.map((f, i) => `<symbol id="f${i}" viewBox="0 0 64 64">${f}</symbol>`).join('');
+const face = p => `<svg class="f" aria-hidden="true"><use href="#f${p}"/></svg>`;
+const big = p => `<svg viewBox="0 0 64 64" aria-hidden="true"><use href="#f${p}"/></svg>`;
+const ICON = ['M12 21V10M12 14C5 14 5 8 5 6c5 0 7 3 7 8M12 11c0-6 4-7 7-7 0 5-2 7-7 7M7 21h10', 'M4 10h16v5q0 5-5 5H9q-5 0-5-5zM1 11h3M20 11h3M9 7V4M15 7V4', 'M4 12V8q0-3 3-3h10q3 0 3 3v4M2 12h4v4h12v-4h4v7H2zM5 19v2M19 19v2', 'M4 4h5v16H4zM9 6h5v14H9zM14 7l4-1 3 13-4 1z', 'M3 11h18M5 11v9M19 11v9M12 11V7M8 7h8l-2-4h-4z', 'M12 3v18M3 11q0-8 9-8t9 8zM8 21h8'];
+
+// ---------- suoni (ZzFX, caricato al primo tocco) ----------
+const SND = { put: [.5, .05, 420, 0, .02, .06, 1], note: [.3, .05, 700, 0, .01, .03], bad: [.8, .05, 130, .01, .08, .2, 2, 1, -2], win: [.9, 0, 523, .02, .25, .5, 1, 1.5, 0, 0, 262, .1, .1], hint: [.6, 0, 660, .01, .08, .25, 0, 1, 0, 0, 220, .07] };
+let zz, mute = false;
+const load = () => zz ||= import('https://cdn.jsdelivr.net/npm/zzfx@1.3.2/ZzFX.js').catch(() => null);
+const play = async n => { if (mute) return; try { const m = await load(); if (m) { await m.ZZFX.audioContext.resume(); m.zzfx(...SND[n]); } } catch {} };
+
+// ---------- stato ----------
+const LOOT = [['Il rubino scomparso', 'il rubino', '#e0183c'], ['Lo smeraldo scomparso', 'lo smeraldo', '#13a56b'], ['Lo zaffiro scomparso', 'lo zaffiro', '#2b62e3'], ['Il topazio scomparso', 'il topazio', '#ff9d1c'], ["L'ametista scomparsa", "l'ametista", '#9350e0'], ['Il diamante scomparso', 'il diamante', '#a9dcf2']];
+const day = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-'); };
+const KEY = 'sudoku-detective-1';
+let S = { cur: null, games: {} }, G, K, sel = -1, note = false, hot = -1, hist = [], ring, X = null, cited = -1, tv = true, asking = 'accuse', want = null;
+const LEVELS = ['facile', 'medio', 'difficile'];
+// Campagna: slot 'l1'…'l50'; S.prog ricorda le stelle migliori di ogni livello vinto.
+const num = (k = S.cur) => /^l\d+$/.test(k) ? +k.slice(1) : 0;
+const prog = () => S.prog ||= {};
+const top = () => { let n = 1; while (prog()[n] && n < CASES.length) n++; return n; }; // primo livello da vincere
+const ended = () => CASES.every((c, i) => prog()[i + 1]);
+// Caso guidato: due sospettati si contendono quattro caselle e una sola frase decide.
+const GUIDE = { sol: [5,4,2,3,1,0,0,1,3,5,4,2,2,0,1,4,3,5,4,3,5,0,2,1,3,2,0,1,5,4,1,5,4,2,0,3], giv: [5,-1,2,3,-1,0,0,-1,3,5,-1,2,2,0,1,4,3,5,4,3,5,0,2,1,3,2,-1,1,5,-1,1,5,4,2,0,3], crime: 1, culprit: 4,
+  st: [{ kind: 'at', s: 0, y: 1, r: 3, c: 3 }, { kind: 'wing', s: 1, y: 4, r: 1, c: 4 }, { kind: 'at', s: 2, y: 1, r: 5, c: 3 }, { kind: 'wing', s: 3, y: 0, r: 3, c: 3 }, { kind: 'same', s: 4, y: 1, r: 0, c: 0 }, { kind: 'notIn', s: 5, y: 3, r: 2, c: 5 }] };
+const cell = i => cells[i], card = s => $('st').children[s];
+const STEPS = [
+  { t: 'Ogni persona passa una volta sola in ogni stanza. Nel Salone, la terza colonna, ne manca una: tocca la casella evidenziata e poi il ritratto giusto.', at: () => cell(26), ok: () => G.v[26] === 0 },
+  { t: 'Ottimo. Ogni persona compare anche una volta per ogni ora. Chi manca alle 22?', at: () => cell(29), ok: () => G.v[29] === 4 },
+  { t: 'Viola, Rosa, Menta e Celeste erano altrove alle 18: sono innocenti e dicono il vero. Restano Bruno e Greta, e uno dei due mente. Tocca la testimonianza di Greta.', at: () => card(4), ok: () => hot === 4 || G.hyp || G.m[1] === 1 },
+  { t: 'Mettiamo alla prova Bruno. Premi «E se mentisse…?» e scegli lui.', at: () => $('what'), ok: () => G.hyp || G.m[1] === 1 },
+  { t: 'Ora Bruno è sul luogo del furto, su una copia della griglia. Alle 18 resta una casella: metti Greta nello Studio.', at: () => cell(4), ok: () => contra() || G.m[1] === 1 },
+  { t: 'Se il ladro fosse Bruno, Greta direbbe il vero. Ma dice di essere nella stessa ala di Bruno, e non lo è. Contraddizione: Bruno è innocente!', at: () => $('free'), ok: () => !G.hyp && G.m[1] === 1 },
+  { t: 'Resta solo Greta. Completa le quattro caselle: al posto del punto interrogativo c\'è lei.', at: () => cell(G.v.indexOf(-1)), ok: () => full() && !conflicts().size },
+  { t: 'Tutto torna, tranne la frase di Greta. Premi «Accusa!» e scegli lei.', at: () => $('accuse'), ok: () => !!G.done }];
+const fresh = (seed, level) => ({ seed, level, ver: 2, v: Array(36).fill(-1), n: Array(36).fill(0), m: Array(6).fill(0), clear: [], wrong: 0, hints: 0, t: 0, done: '' });
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+function open(slot, renew) {
+  const old = S.games[slot];
+  if (slot === 'daily') { if (!old || old.seed !== day()) S.games.daily = fresh(day(), 'medio'); }
+  else if (!old || old.done || renew) S.games[slot] = fresh(slot === 'guida' || num(slot) ? slot : Math.random().toString(36).slice(2, 9), slot);
+  S.cur = slot; G = S.games[slot]; K = slot === 'guida' ? GUIDE : num(slot) ? CASES[num(slot) - 1] : E.generate(G.seed, G.level + (G.ver || '')); X = null; tv = true;
+  G.v = G.v.map((v, i) => K.giv[i] >= 0 ? K.giv[i] : v);
+  sel = slot === 'guida' ? 26 : K.crime; hot = -1; hist = []; note = false;
+  const loot = LOOT[E.rng(G.seed + 'x')() * 6 | 0];
+  $('title').textContent = loot[0]; $('gemc').setAttribute('fill', loot[2]);
+  $('crime').innerHTML = `Alle ${E.HOURS[K.crime / 6 | 0]}, ${E.IN[K.crime % 6]}, qualcuno ha rubato ${loot[1]}. <span>Ricostruisci dove si trovava ognuno, ora per ora, e scopri chi mente.</span>`;
+  say(''); draw(); save();
+  ring?.remove(); ring = null;
+  if (!G.done) requestAnimationFrame(() => mark());
+}
+function mark() {
+  ring?.remove(); ring = null;
+  if (!window.RoughNotation || G.done) return;
+  ring = RoughNotation.annotate($('grid').querySelectorAll('.c')[K.crime], { type: 'circle', color: getComputedStyle($('accuse')).backgroundColor, strokeWidth: 3, padding: 3, iterations: 2, animate: !calm });
+  ring.show();
+}
+const say = t => $('msg').textContent = t;
+const clock = () => `${G.t / 60 | 0}:${String(G.t % 60).padStart(2, '0')}`;
+const full = () => G.v.every(v => v >= 0);
+const conflicts = () => new Set(G.v.flatMap((v, i) => v >= 0 && E.PEERS[i].some(j => G.v[j] === v) ? [i] : []));
+const touched = () => G.hints || G.wrong || G.hyp || G.v.some((v, i) => v !== K.giv[i]);
+// Contraddizione visibile nell'ipotesi in corso: frase incompatibile, casella o persona senza posto.
+function contra() {
+  if (!G.hyp || conflicts().size) return null;
+  for (const q of K.st) {
+    const ok = E.check(q, G.v), lie = q.s === G.hyp.p;
+    if (ok !== null && ok === lie) return { cells: area(q), say: q.s, text: `${P[q.s]} dovrebbe ${lie ? 'mentire, ma la sua frase è vera' : 'dire il vero, ma la sua frase è falsa'}.` };
+  }
+  const can = (i, p) => G.v[i] === p || G.v[i] < 0 && !E.PEERS[i].some(j => G.v[j] === p);
+  const i = G.v.findIndex((v, i) => v < 0 && !P.some((n, p) => can(i, p)));
+  if (i >= 0) return { cells: new Set([i]), text: `Alle ${E.HOURS[i / 6 | 0]} ${E.IN[i % 6]} non può esserci nessuno.` };
+  for (const u of E.UNITS) for (let p = 0; p < 6; p++) if (!u.some(i => can(i, p))) return { cells: new Set(u), text: `${P[p]} non ha più posto nelle caselle evidenziate.` };
+  return null;
+}
+// Innocente a colpo d'occhio: scagionato, oppure già altrove in quell'ora, stanza o riquadro.
+function alibi(s) {
+  if (G.clear.includes(s)) return 'è innocente';
+  const j = E.PEERS[K.crime].find(j => G.v[j] === s);
+  return j === undefined ? '' : `era ${E.IN[j % 6]} alle ${E.HOURS[j / 6 | 0]}`;
+}
+const easy = () => S.cur === 'guida' || num() && num() <= 10 || G.level === 'facile' && G.ver;
+const slips = () => new Set(easy() && !G.hyp && !G.done ? G.v.flatMap((v, i) => v >= 0 && i !== K.crime && v !== K.sol[i] ? [i] : []) : []);
+const spare = () => G.level === 'facile' || num() && num() <= 10 ? 2 : 0; // indizi gratuiti
+const gratis = () => Math.max(0, spare() - G.hints);
+// Lettura della frase scelta: vera per gli innocenti, altrimenti decide chi gioca.
+function reading() {
+  if (hot < 0 || X || G.done) return null;
+  const q = K.st[hot], h = G.hyp, a = h ? '' : alibi(hot), truth = h ? h.p !== hot : a ? true : tv, parts = E.read(q, truth, G.v);
+  const bad = parts.some(x => !x.keep.length), says = [...new Set(parts.map(x => x.text))].join('; ') + '.';
+  const lead = h ? (truth ? 'In questa ipotesi dice il vero' : 'In questa ipotesi mente') : a ? `${P[hot]} ${a}, quindi non è il ladro e dice il vero` : truth ? 'Se dice il vero' : `Se mente, ${P[hot]} è il ladro`;
+  const tail = !bad ? `${lead}: ${says}` : `${a ? lead + ', ma c' : h ? lead + ', ma c' : 'C'}on la griglia attuale la frase non può essere ${truth ? 'vera' : 'falsa'}. ` + (h ? 'È una contraddizione.' : a ? "C'è una mossa sbagliata." : truth ? `Se le tue mosse sono giuste, ${P[hot]} mente!` : `Se le tue mosse sono giuste, ${P[hot]} è innocente.`);
+  return { q, parts, bad, tail, free: !h && !a };
+}
+const area = q => new Set(E.vars(q).flatMap(v => [0, 1, 2, 3, 4, 5].map(k => E.cellOf(v, k))));
+
+// ---------- disegno ----------
+$('rooms').innerHTML = '<div></div>' + E.ROOMS.map((r, i) => `<div title="${r}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round" aria-hidden="true"><path d="${ICON[i]}"/></svg>${r.length > 7 ? `<i>${r}</i><u>${r.slice(0, 4)}.</u>` : r}</div>`).join('');
+$('hours').innerHTML = E.HOURS.map(h => `<span>${h}</span>`).join('');
+$('grid').innerHTML = G_cells();
+function G_cells() { return [...Array(36).keys()].map(i => `<button class="c${i % 6 === 2 ? ' r' : ''}${i / 6 < 5 && (i / 6 | 0) % 2 ? ' b' : ''}" data-i="${i}"></button>`).join(''); }
+const cells = [...$('grid').children];
+$('pick').innerHTML = P.map((n, p) => `<button data-p="${p}" style="--p:${COL[p]}">${big(p)}<span>${n}</span></button>`).join('');
+const MARK = ['Segna', 'Credibile', 'Sospetto'];
+function draw() {
+  if (S.cur === 'guida' && !G.done) { G.step ||= 0; if (G.step >= 4 && G.step < 6 && !G.hyp && G.m[1] !== 1) G.step = 3; while (STEPS[G.step + 1] && STEPS[G.step].ok()) G.step++; }
+  const bad = conflicts(), dead = contra(), now = X && X.steps[X.k], look = now ? new Set(now.cells) : hot >= 0 ? area(K.st[hot]) : new Set();
+  const slip = slips(), rd = reading(), tips = {};
+  rd?.parts.forEach(x => x.keep.forEach(k => (tips[E.cellOf(x.v, k)] ||= new Set()).add(x.v.p)));
+  const ghost = {};
+  if (X) { if (X.liar !== null) ghost[K.crime] = X.liar; X.steps.slice(0, X.k + 1).forEach(s => { if (s.p >= 0) ghost[s.i] = s.p; }); }
+  $('villa').classList.toggle('hyp', !!G.hyp);
+  cells.forEach((c, i) => {
+    const g = ghost[i] >= 0 && G.v[i] !== ghost[i], v = g ? ghost[i] : G.v[i], giv = K.giv[i] >= 0, was = c.dataset.v;
+    c.classList.toggle('ghost', g); c.classList.toggle('dead', !!dead?.cells.has(i) && !dead.say);
+    c.classList.toggle('given', giv); c.classList.toggle('mine', !giv && v >= 0);
+    c.classList.toggle('bad', bad.has(i) || slip.has(i)); c.classList.toggle('out', !!rd && look.has(i) && v < 0 && !tips[i]); c.classList.toggle('sel', i === sel && !G.done); c.classList.toggle('look', look.has(i) || !!dead?.cells.has(i));
+    c.classList.toggle('pop', v >= 0 && !giv && was !== undefined && was !== String(v));
+    c.style.setProperty('--p', v >= 0 ? COL[v] : 'transparent'); c.dataset.v = v;
+    c.tabIndex = i === sel ? 0 : -1;
+    c.setAttribute('aria-label', `Ore ${E.HOURS[i / 6 | 0]}, ${E.ROOMS[i % 6]}: ${v >= 0 ? P[v] : 'vuota'}${i === K.crime ? ', luogo del furto' : ''}${bad.has(i) ? ', in conflitto' : ''}`);
+    const h = v >= 0 ? face(v) : tips[i] ? `<span class="tip">${[...tips[i]].map(p => `<span style="--q:${COL[p]}">${P[p][0]}</span>`).join('')}</span>` : G.n[i] ? `<span class="n">${P.map((n, p) => `<span>${G.n[i] >> p & 1 ? n[0] : ''}</span>`).join('')}</span>${i === K.crime ? '<s>?</s>' : ''}` : i === K.crime ? '<b>?</b>' : '';
+    if (c._h !== h) c.innerHTML = c._h = h;
+  });
+  const left = $('st').scrollLeft;
+  $('st').innerHTML = K.st.map((q, s) => {
+    const ok = E.check(q, G.v), end = G.done, liar = end && s === K.culprit;
+    const lie = G.hyp?.p === s, info = end ? '' : G.hyp ? (ok === null ? `<em>${lie ? 'Qui deve essere falsa' : 'Qui deve essere vera'}</em>` : ok === lie ? `<em class="no">Contraddizione: ${ok ? 'è vera' : 'è falsa'}</em>` : `<em>${ok ? 'Vera' : 'Falsa'}, come deve</em>`) : alibi(s) ? (ok === false ? '<em class="no">Innocente, ma non torna: hai una mossa sbagliata</em>' : '<em>Innocente: dice il vero</em>') : '<em>Tra i sospettati</em>';
+    return `<li class="${s === hot || now?.say === s ? 'on' : ''}" style="--p:${COL[s]}">${face(s)}<button class="say" data-s="${s}" aria-pressed="${s === hot}" style="color:inherit"><strong>${P[s]}</strong>${E.text(q)}${info}</button>${end ? '' : `<button class="mk" data-k="${s}" data-m="${G.m[s]}" aria-label="${P[s]}: ${MARK[G.m[s]]}">${MARK[G.m[s]]}</button>`}${liar ? '<span class="stamp">Bugia</span>' : ''}</li>`;
+  }).join('');
+  $('st').scrollLeft = left;
+  const cite = now?.say ?? dead?.say ?? (S.cur === 'guida' && G.step === 2 && !G.done ? 4 : -1);
+  if (cite >= 0 && cite !== cited) $('st').scrollTo({ left: card(cite).offsetLeft - card(0).offsetLeft, behavior: calm ? 'auto' : 'smooth' });
+  cited = cite;
+  const n = num();
+  $('nav').innerHTML = `<button id="levels" aria-pressed="${!!n || LEVELS.includes(S.cur)}">${n ? `Livello ${n} di ${CASES.length}` : LEVELS.includes(S.cur) ? `Caso ${S.cur}` : 'Livelli'}</button>` + [['daily', 'Oggi'], ['guida', 'Impara']].map(([k, t]) => `<button data-go="${k}" aria-pressed="${S.cur === k}">${t}</button>`).join('') + `<button id="mute" aria-pressed="${mute}">Muto</button><span id="clock">${clock()}</span>`;
+  $('notes').setAttribute('aria-pressed', note);
+  for (const b of $('pick').children) b.disabled = !!G.done;
+  for (const id of ['notes', 'erase', 'hint', 'accuse', 'what']) $(id).disabled = !!G.done;
+  const guide = S.cur === 'guida' && !G.done;
+  if (guide) { $('hint').disabled = true; $('what').disabled = G.step < 3; $('accuse').disabled = G.step < 7; }
+  if (G.hyp) for (const id of ['hint', 'accuse', 'what']) $(id).disabled = true;
+  $('hyp').hidden = !G.hyp || !!G.done;
+  if (!$('hyp').hidden) $('hyp').innerHTML = `<strong>E se mentisse ${P[G.hyp.p]}?</strong><span>${dead ? 'Contraddizione! ' + dead.text + ' Vale se ogni tua mossa era obbligata.' : full() && !bad.size ? 'Tutto torna: potresti avere il ladro.' : `Stai provando su una copia: ${P[G.hyp.p]} è il ladro e gli altri dicono il vero. Metti solo le caselle obbligate.`}</span><div><button id="free"${dead ? '' : ' disabled'}>Scagiona ${P[G.hyp.p]}</button><button id="keep"${dead || bad.size || guide ? ' disabled' : ''}>Tieni la griglia</button><button id="back">Torna indietro</button></div>`;
+  $('box').hidden = !X && !guide && !rd; $('box').classList.toggle('read', !X && !guide);
+  $('hint').textContent = gratis() ? `Indizio (${gratis()} gratis)` : 'Indizio'; $('fill').disabled = guide || !!G.done;
+  if (X) $('box').innerHTML = `<span>${X.k === 0 && X.intro ? X.intro + ' ' : ''}${now.text}${X.k === X.steps.length - 1 ? ' ' + X.end : ''}</span><div><small>${X.steps.length > 1 ? `Passo ${X.k + 1} di ${X.steps.length}` : 'Indizio'}</small>${X.k ? '<button id="xb">Indietro</button>' : ''}<button id="xn">${X.k < X.steps.length - 1 ? 'Avanti' : 'Ho capito'}</button></div>`;
+  else if (guide) $('box').innerHTML = `<span>${STEPS[G.step].t}</span><div><small>Passo ${G.step + 1} di ${STEPS.length}</small><button id="skip">Salta la guida</button></div>`;
+  else if (rd) $('box').innerHTML = `<strong>${P[hot]}: «${E.text(rd.q)}»</strong><span>${rd.tail}</span><div>${rd.free ? `<button id="tt" aria-pressed="${tv}">Se è vera</button><button id="tf" aria-pressed="${!tv}">Se mente</button>` : ''}<button id="tx">Chiudi</button></div>`;
+  document.querySelectorAll('.go').forEach(e => e.classList.remove('go'));
+  if (guide) STEPS[G.step].at()?.classList.add('go');
+  $('share').hidden = S.cur === 'guida';
+  $('again').textContent = n && G.done === 'lost' ? 'Riprova' : n && n < CASES.length ? `Livello ${n + 1}` : n ? 'Vedi i livelli' : S.cur === 'guida' ? `Vai al livello ${top()}` : 'Nuovo caso';
+  $('undo').disabled = !hist.length || !!G.done;
+  $('end').hidden = !G.done;
+  if (G.done) finale();
+}
+const where = v => `alle ${E.HOURS[K.sol.findIndex((p, i) => p === v.p && (v.axis === 'r' ? (i / 6 | 0) === v.i : i % 6 === v.i)) / 6 | 0]} ${P[v.p]} era ${E.IN[K.sol.findIndex((p, i) => p === v.p && (v.axis === 'r' ? (i / 6 | 0) === v.i : i % 6 === v.i)) % 6]}`;
+const stars = () => Math.max(1, 3 - Math.max(0, G.hints - spare()) - G.wrong - (G.part ? 1 : 0));
+const total = () => Object.values(prog()).reduce((a, b) => a + b, 0);
+function finale() {
+  const win = G.done === 'win', c = P[K.culprit];
+  $('stars').textContent = win ? '★'.repeat(stars()) + '☆'.repeat(3 - stars()) : '';
+  $('et').textContent = win ? `Caso risolto: è stato ${c}` : `Il ladro è scappato: era ${c}`;
+  $('ex').textContent = `${c} diceva: «${E.text(K.st[K.culprit])}» In realtà ${E.vars(K.st[K.culprit]).map(where).join(' e ')}. Al momento del furto, alle ${E.HOURS[K.crime / 6 | 0]}, era ${E.IN[K.crime % 6]}. Tempo: ${clock()}.`;
+  if (win && num() === CASES.length && ended()) {
+    $('et').textContent = 'Hai finito il gioco!';
+    $('ex').textContent += ` Hai risolto tutti i ${CASES.length} casi con ${total()} stelle su ${CASES.length * 3}. La villa può dormire tranquilla.`;
+  }
+}
+
+// ---------- mosse ----------
+const snap = () => { hist.push([G.v.slice(), G.n.slice()]); if (hist.length > 200) hist.shift(); };
+function put(p) {
+  if (G.done) return;
+  if (sel < 0 || K.giv[sel] >= 0) return say('Scegli prima una casella libera.');
+  if (G.hyp && sel === K.crime) return say(`In questa ipotesi il ladro è ${P[G.hyp.p]}.`);
+  X = null;
+  snap();
+  if (p < 0) { G.v[sel] = -1; G.n[sel] = 0; play('note'); }
+  else if (note) { G.v[sel] = -1; G.n[sel] ^= 1 << p; play('note'); }
+  else {
+    G.v[sel] = G.v[sel] === p ? -1 : p; G.n[sel] = 0;
+    if (G.v[sel] === p) for (const j of E.PEERS[sel]) G.n[j] &= ~(1 << p);
+    play(conflicts().has(sel) || slips().has(sel) ? 'bad' : 'put');
+  }
+  say(conflicts().has(sel) ? `${P[p]} è già in questa ora, stanza o riquadro.` : slips().has(sel) ? `Qui non c'era ${P[p]}: riprova.` : full() && !conflicts().size && !G.hyp ? 'La villa è completa. Se una sola testimonianza non torna, ed è di chi era sul luogo del furto, accusa!' : '');
+  draw(); save();
+}
+function undo() { const h = hist.pop(); if (h && !G.done) { X = null; [G.v, G.n] = h; say(''); draw(); save(); } }
+function hint() {
+  const wrong = G.v.findIndex((v, i) => v >= 0 && v !== K.sol[i]), given = G.v.map((v, i) => i === K.crime ? -1 : v);
+  const show = (steps, o) => { X = { steps, k: 0, liar: null, intro: '', end: '', ...o }; const c = X.steps[0].cells[0]; if (c >= 0 && steps.length === 1) sel = c; aim(); };
+  const one = E.nextCell(G.v, [], K.crime, null), inn = [0, 1, 2, 3, 4, 5].filter(s => s !== K.culprit && !G.clear.includes(s));
+  if (wrong >= 0) show([{ cells: [wrong], text: `Alle ${E.HOURS[wrong / 6 | 0]} ${E.IN[wrong % 6]} non c'era ${P[G.v[wrong]]}: togli questa mossa e quelle che ne dipendono.` }]);
+  else if (one) show(one);
+  else if (inn.length) {
+    const [s, steps] = inn.map(s => [s, E.refute(given, K.st, K.crime, s)]).sort((a, b) => a[1].length - b[1].length)[0];
+    show(steps, { liar: s, clear: s, intro: `Supponiamo che menta ${P[s]}.`, end: `Impossibile: ${P[s]} è innocente e dice la verità.` });
+  } else {
+    const steps = E.nextCell(given, K.st, K.crime, K.culprit);
+    if (!steps) return say('Hai già tutto quello che serve: accusa!');
+    show(steps, { liar: K.culprit, intro: `Gli altri sono scagionati: resta ${P[K.culprit]}.` });
+  }
+  G.hints++; play('hint'); say(''); draw(); save(); reveal();
+}
+const aim = () => { const s = X && X.k === X.steps.length - 1 && X.steps[X.k]; if (s && s.i >= 0 && !(X.clear >= 0)) sel = s.i; }; // seleziona la casella dimostrata
+const reveal = () => $('box').scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+$('box').onclick = e => {
+  const id = e.target.id;
+  if (id === 'skip') return go('l' + top());
+  if (id === 'tx') { hot = -1; return draw(); }
+  if (id === 'tt' || id === 'tf') { tv = id === 'tt'; draw(); return $(id).focus({ preventScroll: true }); }
+  if (!X || !/^x[bn]$/.test(id)) return;
+  if (id === 'xb') X.k--;
+  else if (X.k < X.steps.length - 1) X.k++;
+  else { if (X.clear >= 0 && !G.clear.includes(X.clear)) { G.clear.push(X.clear); G.m[X.clear] = 1; } X = null; }
+  aim(); draw(); save(); $(X ? 'xn' : 'hint').focus({ preventScroll: true });
+};
+// ---------- ipotesi: si gioca su una copia, l'originale resta in G.hyp ----------
+let before = [];
+function suppose(p) {
+  X = null; before = hist; hist = [];
+  G.hyp = { p, v: G.v.slice(), n: G.n.slice() };
+  G.v[K.crime] = p; G.n[K.crime] = 0;
+  for (const j of E.PEERS[K.crime]) G.n[j] &= ~(1 << p);
+  play('hint'); say(conflicts().size ? `${P[p]} è già in questa ora, stanza o ala: non può essere sul luogo del furto.` : ''); draw(); save();
+}
+$('hyp').onclick = e => {
+  const id = e.target.id, h = G.hyp;
+  if (!h || !['free', 'keep', 'back'].includes(id)) return;
+  if (id === 'keep') { hist = [...before, [h.v, h.n]]; say(`Griglia tenuta. Se tutto torna, accusa ${P[h.p]}.`); }
+  else { G.v = h.v; G.n = h.n; hist = before; }
+  if (id === 'free') { G.m[h.p] = 1; say(`Hai segnato ${P[h.p]} come credibile. La griglia è tornata com'era.`); }
+  G.hyp = null; play('note'); draw(); save();
+};
+function askWho(mode) {
+  asking = mode; X = null; draw();
+  const what = mode === 'suppose', used = p => G.v.some((v, i) => v === p && E.PEERS[K.crime].includes(i));
+  $('dt').textContent = what ? 'E se mentisse…?' : 'Chi è il ladro?';
+  $('dp').textContent = what ? 'Scegli chi mettere sul luogo del furto. Chi è già in quell\'ora, stanza o ala non può esserci.' : (G.wrong ? 'Ultimo tentativo.' : 'Hai due tentativi.') + (full() ? '' : ' La griglia è incompleta: accusare ora costa una stella.');
+  $('who').innerHTML = P.map((n, p) => `<button data-a="${p}" style="--p:${COL[p]}"${(what ? G.clear.includes(p) || used(p) || S.cur === 'guida' && p !== 1 : G.clear.includes(p)) ? ' disabled' : ''}>${big(p)}<span>${n}</span></button>`).join('');
+  $('dlg').showModal();
+}
+function accuse(p) {
+  $('dlg').close();
+  if (p !== K.culprit && ++G.wrong < 2) {
+    G.clear.push(p); G.m[p] = 1; play('bad'); say(`${P[p]} ha un alibi: diceva la verità. Ti resta un tentativo.`);
+    $('villa').classList.remove('shake'); void $('villa').offsetWidth; $('villa').classList.add('shake');
+    draw(); return save();
+  }
+  G.done = p === K.culprit ? 'win' : 'lost'; G.part = !full(); hot = K.culprit;
+  ring?.remove(); ring = null;
+  const show = cells.filter((c, i) => G.v[i] !== K.sol[i]);
+  const won = num();
+  if (won && G.done === 'win') prog()[won] = Math.max(prog()[won] || 0, stars());
+  const all = won === CASES.length && ended() && G.done === 'win';
+  G.v = K.sol.slice(); say(''); draw(); save();
+  show.forEach((c, i) => { c.classList.remove('pop'); c.style.animationDelay = i * 35 + 'ms'; c.classList.add('flip'); });
+  setTimeout(() => show.forEach(c => { c.classList.remove('flip'); c.style.animationDelay = ''; }), 2200);
+  $('end').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'nearest' });
+  play(G.done === 'win' ? 'win' : 'bad');
+  if (G.done === 'win' && window.confetti && !calm) for (const x of [0, 1]) confetti({ particleCount: 90, spread: 70, angle: x ? 120 : 60, origin: { x, y: .7 }, colors: [...COL, '#1c1410'] });
+  if (all && window.confetti && !calm) for (let t = 1; t < 7; t++) setTimeout(() => confetti({ particleCount: 70, spread: 100, startVelocity: 35, origin: { x: t % 2 ? .3 : .7, y: .4 }, colors: COL }), t * 450);
+}
+
+// ---------- eventi ----------
+$('grid').onclick = e => { const c = e.target.closest('.c'); if (c && !G.done) { sel = +c.dataset.i; say(''); draw(); } };
+$('pick').onclick = e => { const b = e.target.closest('[data-p]'); if (b) put(+b.dataset.p); };
+$('st').onclick = e => {
+  const m = e.target.closest('[data-k]'), s = e.target.closest('[data-s]');
+  if (m) { const k = +m.dataset.k; G.m[k] = (G.m[k] + 1) % 3; draw(); save(); $('st').querySelector(`[data-k="${k}"]`).focus({ preventScroll: true }); }
+  else if (s) { X = null; const k = +s.dataset.s; hot = hot === k ? -1 : k; tv = true; draw(); $('st').querySelector(`[data-s="${k}"]`).focus({ preventScroll: true }); }
+};
+$('nav').onclick = e => {
+  if (e.target.id === 'mute') { mute = !mute; S.mute = mute; draw(); return save(); }
+  if (e.target.id === 'levels') return openMap();
+  if (e.target.dataset.go) choose(e.target.dataset.go);
+};
+function choose(k) {
+  if (k !== S.cur) return go(k);
+  if (LEVELS.includes(k) && !G.done && touched()) { want = k; return $('ask').showModal(); }
+  if (LEVELS.includes(k) || k !== 'daily' && G.done) go(k, true);
+}
+function openMap() {
+  const p = prog(), t = top(), won = Object.keys(p).length;
+  $('mp').textContent = ended() ? `Tutti risolti, con ${total()} stelle su ${CASES.length * 3}. Rigioca quelli da perfezionare.` : `Risolti ${won} su ${CASES.length}, ${total()} stelle. Vinci un caso per aprire il successivo: i primi dieci sono facili, poi si complica.`;
+  $('bar').firstChild.style.width = won / CASES.length * 100 + '%';
+  $('lv').innerHTML = CASES.map((c, i) => { const n = i + 1, s = p[n], shut = n > t && !s; return `<button data-go="l${n}" class="${n === num() ? 'cur' : s ? 'won' : ''}"${shut ? ' disabled' : ''} aria-label="Livello ${n}${s ? `, risolto con ${s} stelle` : shut ? ', bloccato' : ''}">${n}<small>${s ? '★'.repeat(s) : shut ? '·' : 'Gioca'}</small></button>`; }).join('');
+  $('map').showModal();
+}
+$('map').onclick = e => {
+  const k = e.target.closest('[data-go]')?.dataset.go;
+  if (k || e.target.id === 'mc') $('map').close();
+  if (k) choose(k);
+};
+function go(k, renew) { save(); open(k, renew); }
+$('stay').onclick = () => $('ask').close();
+$('renew').onclick = () => { $('ask').close(); go(want, true); };
+$('notes').onclick = () => { note = !note; draw(); };
+$('fill').onclick = () => {
+  if (conflicts().size) return say('Prima togli le mosse in conflitto.');
+  const who = [0, 1, 2, 3, 4, 5].filter(s => G.hyp ? s !== G.hyp.p : alibi(s) || G.m[s] === 1);
+  snap(); G.n = E.notes(G.v, K.st.filter(q => who.includes(q.s))); hot = -1;
+  say(who.length ? `Appunti compilati usando le frasi di ${who.map(s => P[s]).join(', ')}. Dove resta una sola lettera, la casella è decisa.` : 'Appunti compilati con le sole regole. Segna «Credibile» chi pensi dica il vero per usarne la frase.');
+  play('note'); draw(); save();
+};
+$('erase').onclick = () => put(-1); $('undo').onclick = undo; $('hint').onclick = hint; $('accuse').onclick = () => askWho('accuse'); $('what').onclick = () => askWho('suppose');
+for (const [id, d] of [['prev', -1], ['next', 1]]) $(id).onclick = () => $('st').scrollBy({ left: d * (card(0).offsetWidth + 8), behavior: calm ? 'auto' : 'smooth' });
+$('close').onclick = () => $('dlg').close();
+$('who').onclick = e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; if (asking === 'suppose') { $('dlg').close(); suppose(+b.dataset.a); } else accuse(+b.dataset.a); };
+$('again').onclick = () => {
+  const n = num();
+  if (n === CASES.length && G.done === 'win') return openMap();
+  go(n ? 'l' + (G.done === 'win' ? n + 1 : n) : LEVELS.includes(S.cur) ? S.cur : S.cur === 'guida' ? 'l' + top() : 'medio');
+  scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); };
+$('share').onclick = async () => {
+  const t = `Sudoku Detective, ${S.cur === 'daily' ? 'caso del ' + G.seed.split('-').reverse().join('/') : num() ? 'livello ' + num() : 'caso ' + G.level}\n${G.done === 'win' ? '★'.repeat(stars()) + '☆'.repeat(3 - stars()) + ' in ' + clock() : 'Il ladro è scappato'}`;
+  try { await navigator.clipboard.writeText(t); $('share').textContent = 'Copiato'; } catch { $('share').textContent = 'Copia non riuscita'; }
+  setTimeout(() => $('share').textContent = 'Copia risultato', 1800);
+};
+addEventListener('keydown', e => {
+  if ($('dlg').open || $('ask').open || $('map').open || G.done) return;
+  const k = e.key, mv = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -6, ArrowDown: 6 }[k];
+  if (k.toLowerCase() === 'z') { e.preventDefault(); return undo(); }
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (mv && (document.activeElement === document.body || $('grid').contains(document.activeElement))) {
+    e.preventDefault();
+    if (Math.abs(mv) === 1 ? (sel / 6 | 0) === ((sel + mv) / 6 | 0) && sel + mv >= 0 : sel + mv >= 0 && sel + mv < 36) sel += mv;
+    draw(); cells[sel].focus();
+  } else if (k >= '1' && k <= '6') put(k - 1);
+  else if (k === 'Backspace' || k === 'Delete') put(-1);
+  else if (k.toLowerCase() === 'n') { note = !note; draw(); }
+});
+setInterval(() => { if (!G || G.done || document.hidden) return; G.t++; $('clock').textContent = clock(); if (G.t % 5 === 0) save(); }, 1000);
+
+function boot(d) {
+  try { S = d?.games ? d : JSON.parse(localStorage.getItem(KEY)) || S; } catch {}
+  mute = !!S.mute;
+  if (S.games.free) { const f = S.games.free; S.games[f.level] ||= f; if (S.cur === 'free') S.cur = f.level; delete S.games.free; } // salvataggi della prima versione
+  if (!S.cur) return open('guida');
+  const g = S.games[S.cur];
+  if (g?.done && S.cur !== 'daily') S.cur = 'l' + top();
+  open(S.cur);
+}
+const live = window.claude?.hot;
+live?.snapshot?.(() => S);
+live?.ready ? live.ready(boot) : boot(live?.data);
+}</script>
+</body></html>

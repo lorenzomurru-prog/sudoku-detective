@@ -1,0 +1,30 @@
+# Sudoku Detective
+
+Un sudoku 6×6 in cui i numeri sono sospettati. Le righe sono le ore, le colonne le stanze di una villa e i riquadri due ore in un'ala. Ognuno rilascia una testimonianza e mente solo il ladro, cioè chi si trovava sul luogo del furto.
+
+- 50 livelli fissi, dal facile al molto difficile, da sbloccare in ordine
+- caso del giorno, casi casuali e caso guidato
+- lettura delle testimonianze sulla griglia, ipotesi «E se mentisse…?» e indizi spiegati passo per passo
+
+## Provarlo
+
+Non c'è nulla da compilare. Serve la connessione per caratteri ed effetti.
+
+```bash
+python3 -m http.server 8765
+```
+
+Poi apri http://localhost:8765. I progressi restano nel browser.
+
+## File
+
+| File | Contenuto |
+|---|---|
+| `index.html` | interfaccia, grafica e partita |
+| `engine.js` | generatore, risolutore e spiegazioni |
+| `levels.js` | i 50 livelli, creati da `build-levels.js` |
+| `test*.js` | verifiche: `node test.js`, `node test-explain.js`, `node test-levels.js` |
+
+## Librerie
+
+Caricate da jsDelivr: [canvas-confetti](https://github.com/catdad/canvas-confetti) (ISC), [rough-notation](https://github.com/rough-stuff/rough-notation) (MIT), [ZzFX](https://github.com/KilledByAPixel/ZzFX) (MIT).
